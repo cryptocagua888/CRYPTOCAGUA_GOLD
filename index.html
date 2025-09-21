@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Préstamos con Respaldo en Oro</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            text-align: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        .data-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+        .data-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 12px;
+            width: 45%;
+            min-width: 200px;
+            margin: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid #ffd700;
+        }
+        .data-label {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .data-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .total-container {
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(255,215,0,0.3);
+        }
+        .credit-container {
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 8px 16px rgba(46,204,113,0.3);
+        }
+        .total-label {
+            font-size: 20px;
+            color: #7f4f00;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .credit-label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .total-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #5e4200;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+        .credit-value {
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        .explosion-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 30%, rgba(255,215,0,0.4) 60%, transparent 70%);
+            opacity: 0.8;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .loan-button {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 18px 36px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(52,152,219,0.3);
+            margin-top: 20px;
+        }
+        .loan-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(52,152,219,0.4);
+        }
+        .loan-button:active {
+            transform: translateY(-1px);
+        }
+        .loading {
+            font-size: 20px;
+            color: #7f8c8d;
+            margin: 50px 0;
+        }
+        .error {
+            color: #e74c3c;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #fdedec;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+        .retry-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .info-text {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .data-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .data-item {
+                width: 90%;
+                margin-bottom: 20px;
+            }
+            .total-value {
+                font-size: 36px;
+            }
+            .credit-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CRYPTOCAGUA GOLD</h1>
+        <p class="subtitle">Consulta tu patrimonio y solicita un préstamo respaldado</p>
+        
+        <div id="data-container">
+            <div class="loading" id="loading">Cargando tus datos...</div>
+            <div id="error-message" class="error" style="display: none;"></div>
+            
+            <div id="data-content" style="display: none;">
+                <div class="data-container">
+                    <div class="data-item">
+                        <div class="data-label">Valor de tu ahorro DCA en PAXG(Oro)</div>
+                        <div class="data-value" id="ahorro-dca">-</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Valor de tus PAXG(Oro)</div>
+                        <div class="data-value" id="valor-oro">-</div>
+                    </div>
+                </div>
+                
+                <div class="total-container">
+                    <div class="explosion-effect"></div>
+                    <div class="total-label">Total Patrimonio</div>
+                    <div class="total-value" id="total-patrimonio">-</div>
+                </div>
+                
+                <div class="credit-container">
+                    <div class="credit-label">Total Disponible para Crédito</div>
+                    <div class="credit-value" id="total-credito">-</div>
+                    <div class="info-text">(50% de tu patrimonio total)</div>
+                </div>
+                
+                <button id="loan-button" class="loan-button">Solicitar Préstamo Respaldo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let codigo = '';
+        let retryCount = 0;
+        const MAX_RETRIES = 3;
+        const RETRY_DELAY = 2000; // 2 segundos
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener el código de la URL
+            const urlParams = new URLSearchParams(window.location.search);
+            codigo = urlParams.get('codigo');
+            
+            if (!codigo) {
+                showError('No se ha proporcionado un código en la URL. Ejemplo: ?codigo=ABC123');
+                return;
+            }
+            
+            // Cargar datos desde Google Sheets
+            loadDataFromSheets();
+            
+            // Configurar el botón de préstamo
+            document.getElementById('loan-button').addEventListener('click', function() {
+                // Redirigir a una URL única fija con el código como parámetro
+                window.location.href = `https://forms.gle/UBpLuPNd8XLac5Zd6`;
+            });
+        });
+
+        async function loadDataFromSheets() {
+            try {
+                // URL de tu Google Apps Script (debes reemplazar esto con tu propio URL)
+                const scriptUrl = 'https://script.google.com/macros/s/AKfycbzwF6lvgX4YVZph5tqAhKx2Ryp99wT3jPZbv7-4cL1MQZ8yyg9aPbt5nmqpuRzqk3WO/exec';
+                
+                const response = await fetchWithTimeout(`${scriptUrl}?codigo=${codigo}`, 10000);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Error HTTP ${response.status}: ${errorText}`);
+                }
+                
+                // Verificar el tipo de contenido
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('La respuesta no es JSON válido');
+                }
+                
+                const data = await response.json();
+                
+                // Verificar si hay error en la respuesta
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Verificar estructura de datos
+                if (!data.ahorroDCA || !data.valorOro || !data.total) {
+                    throw new Error('Formato de datos incorrecto desde el servidor');
+                }
+                
+                // Mostrar los datos
+                document.getElementById('ahorro-dca').textContent = data.ahorroDCA;
+                document.getElementById('valor-oro').textContent = data.valorOro;
+                document.getElementById('total-patrimonio').textContent = data.total;
+                
+                // Calcular y mostrar el crédito disponible (50% del total)
+                const totalValue = extractNumberFromCurrency(data.total);
+                const creditValue = totalValue * 0.5;
+                document.getElementById('total-credito').textContent = formatCurrency(creditValue);
+                
+                // Ocultar loading y mostrar contenido
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('data-content').style.display = 'block';
+                
+                // Reiniciar contador de reintentos
+                retryCount = 0;
+                
+            } catch (error) {
+                console.error('Error detallado:', error);
+                
+                // Manejar diferentes tipos de errores
+                let errorMessage = 'Error al cargar los datos';
+                
+                if (error.name === 'TimeoutError') {
+                    errorMessage = 'Tiempo de espera agotado. El servidor está tardando demasiado en responder.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage = 'Error de conexión. Verifica tu conexión a internet.';
+                } else if (error.message.includes('HTTP')) {
+                    errorMessage = `Error del servidor: ${error.message}`;
+                } else if (error.message.includes('JSON')) {
+                    errorMessage = 'Error en el formato de datos recibido del servidor.';
+                } else if (error.message.includes('Formato de datos')) {
+                    errorMessage = 'Los datos recibidos no tienen el formato esperado.';
+                }
+                
+                // Mostrar error con opción de reintento
+                showError(errorMessage, true);
+            }
+        }
+
+        // Función para extraer el valor numérico de una cadena de moneda
+        function extractNumberFromCurrency(currencyString) {
+            // Eliminar símbolos de moneda y comas, luego convertir a número
+            return parseFloat(currencyString.replace(/[^\d.-]/g, ''));
+        }
+
+        // Función para formatear un número como moneda USD
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(value);
+        }
+
+        // Función para fetch con timeout
+        function fetchWithTimeout(url, timeout) {
+            return Promise.race([
+                fetch(url),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('TimeoutError')), timeout)
+                )
+            ]);
+        }
+
+        // Función para mostrar errores
+        function showError(message, showRetry = false) {
+            document.getElementById('loading').style.display = 'none';
+            const errorElement = document.getElementById('error-message');
+            
+            errorElement.innerHTML = message;
+            
+            if (showRetry && retryCount < MAX_RETRIES) {
+                const retryButton = document.createElement('button');
+                retryButton.textContent = 'Reintentar';
+                retryButton.className = 'retry-button';
+                retryButton.onclick = function() {
+                    errorElement.style.display = 'none';
+                    document.getElementById('loading').style.display = 'block';
+                    retryCount++;
+                    setTimeout(loadDataFromSheets, RETRY_DELAY);
+                };
+                errorElement.appendChild(document.createElement('br'));
+                errorElement.appendChild(retryButton);
+            }
+            
+            errorElement.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
